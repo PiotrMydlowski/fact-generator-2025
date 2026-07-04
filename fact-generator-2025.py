@@ -8,8 +8,7 @@ from playwright.sync_api import sync_playwright
 from bs4 import BeautifulSoup
 from pywebio.input import *
 from pywebio.output import *
-from pywebio.session import *
-
+from pywebio import start_server
 
 # URL of fact gen
 URL = 'https://uselessfacts.jsph.pl/api/v2/facts/random'
@@ -38,7 +37,8 @@ def getWebsiteText():
     # Open browser
     with sync_playwright() as p:
         # Provide the full path to the Chromium or Chrome executable
-        browser = p.chromium.launch(channel='msedge', headless=True)
+        browser = p.chromium.launch(executable_path='/opt/brave.com/brave/brave', headless=True)
+
         # Go to page
         page = browser.new_page()
         page.goto(URL)
@@ -52,27 +52,20 @@ def getWebsiteText():
         
     return html
         
-    
 
 def getFact(_):
     #Button action function getting a fact and reloading layout
-    
     #Clear the screen from previously set data 
     clear()
-    
     addHeader()
-    
     response = getWebsiteText()
-    
-    #print(response)
-    
+    print(response)
     #Using str as json and extracting data
     data = json.loads(response)
     useless_fact = data['text']
     
     #Printing the fact text
     style(put_text(useless_fact), 'color:blue; font-size: 30px')
-    
     addButton()
 
 
@@ -80,9 +73,8 @@ def main():
     #Main function
     addHeader()
     addButton()
-    hold()
-    
+
 
 if __name__ == '__main__':
-    main()
+    start_server(main, debug=True, port=8080)
     
